@@ -7,6 +7,62 @@ load_dotenv()
 from lib import db, rag
 
 st.set_page_config(page_title="Multimodal RAG", page_icon="🔍", layout="wide")
+
+BAR_COUNT = 15
+BARS_HTML = ""
+for i in range(BAR_COUNT):
+    position = i / (BAR_COUNT - 1)
+    distance = abs(position - 0.5)
+    height_pct = 0.3 + 0.7 * (distance * 2) ** 1.2
+    delay = i * 0.1
+    gradient = "rgb(255, 60, 0)" if i % 2 == 0 else "rgb(255, 100, 20)"
+    BARS_HTML += f'<div class="bar" style="--s:{height_pct:.3f};animation-delay:{delay:.1f}s;background:linear-gradient(to top,{gradient},transparent)"></div>'
+
+st.markdown(
+    f"""
+    <style>
+    html, body {{
+        background: rgb(10, 10, 10) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }}
+    [data-testid="stApp"] {{ background: transparent !important; }}
+    [data-testid="stApp"] > div:first-child {{ background: transparent !important; }}
+    [data-testid="stToolbar"] {{ background: transparent !important; }}
+    [data-testid="stHeader"] {{
+        background: rgba(22,33,62,0.6) !important;
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid rgba(99,102,241,0.15);
+    }}
+    [data-testid="stSidebar"] {{
+        background: rgba(10,10,26,0.9) !important;
+        backdrop-filter: blur(12px);
+        border-right: 1px solid rgba(99,102,241,0.15);
+    }}
+    [data-testid="main"] {{ background: transparent !important; }}
+    [data-testid="block-container"] {{ background: transparent !important; }}
+    .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {{ color: #c4b5fd; }}
+    .stMarkdown p, .stMarkdown li {{ color: #c8c8d0; }}
+    @keyframes pulseBar {{
+        0% {{ transform: scaleY(var(--s)); }}
+        100% {{ transform: scaleY(calc(var(--s) * 0.7)); }}
+    }}
+    .gb-wrap {{
+        position: fixed; inset: 0; z-index: 0;
+        display: flex; height: 100vh; width: 100vw;
+        pointer-events: none; overflow: hidden;
+    }}
+    .gb-wrap .bar {{
+        flex: 1; transform-origin: bottom;
+        animation: pulseBar 2s ease-in-out infinite alternate;
+        outline: 1px solid rgba(0,0,0,0);
+    }}
+    </style>
+    <div class="gb-wrap">{BARS_HTML}</div>
+    """,
+    unsafe_allow_html=True,
+)
+
 st.title("Multimodal RAG with Gemini Embedding")
 
 # ── Sidebar ──────────────────────────────────────────────────────────────────
